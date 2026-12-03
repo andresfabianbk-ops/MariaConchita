@@ -1,7 +1,6 @@
 package com.example.mariacochitaapp.network
 
 import okhttp3.MediaType.Companion.toMediaType
-import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONObject
@@ -13,7 +12,7 @@ import java.io.IOException
 object EmpleadoService {
 
     private val URL_LOGIN = "${BuildConfig.API_URL}/empleados/login"
-    private val client = OkHttpClient()
+    private val client = ClienteHttp.cliente
 
     // Valida el login contra el backend (correo + contraseña).
     // onExito recibe el cargo del empleado si las credenciales son correctas.

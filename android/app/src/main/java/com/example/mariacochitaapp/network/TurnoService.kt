@@ -2,7 +2,6 @@ package com.example.mariacochitaapp.network
 
 import android.util.Log
 import com.example.mariacochitaapp.BuildConfig
-import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONObject
@@ -16,7 +15,7 @@ data class ResultadoInicioTurno(val idTurno: Int, val aviso: AvisoTurno?)
 // Llamadas OkHttp síncronas a /turnos; se invocan desde Dispatchers.IO
 object TurnoService {
 
-    private val cliente = OkHttpClient()
+    private val cliente = ClienteHttp.cliente
     private val URL_TURNOS = "${BuildConfig.API_URL}/turnos"
 
     // GET /turnos/actual → true si el Mesero tiene un turno abierto hoy (el backend devuelve el turno o null)

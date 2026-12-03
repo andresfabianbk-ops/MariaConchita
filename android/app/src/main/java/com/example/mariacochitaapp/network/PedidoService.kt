@@ -2,7 +2,6 @@ package com.example.mariacochitaapp.network
 
 import com.example.mariacochitaapp.models.ItemPedido
 import okhttp3.MediaType.Companion.toMediaType
-import okhttp3.OkHttpClient
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
@@ -16,7 +15,7 @@ import android.util.Log
 object PedidoService {
 
     private val URL_PEDIDOS = "${BuildConfig.API_URL}/pedidos"
-    private val client = OkHttpClient()
+    private val client = ClienteHttp.cliente
 
     // Envía el pedido armado al backend. onExito/onError se ejecutan en el hilo de red.
     // Envía el pedido al backend con el token del Mesero (llamar desde Dispatchers.IO).

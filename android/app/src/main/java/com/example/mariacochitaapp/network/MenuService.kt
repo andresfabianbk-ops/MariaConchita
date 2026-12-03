@@ -4,7 +4,6 @@ import android.util.Log
 import com.example.mariacochitaapp.BuildConfig
 import com.example.mariacochitaapp.models.CategoriaMenu
 import com.example.mariacochitaapp.models.ProductoMenu
-import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONArray
 import com.example.mariacochitaapp.models.Ingrediente
@@ -13,7 +12,7 @@ import com.example.mariacochitaapp.models.Ingrediente
 object MenuService {
 
     private val URL_MENU = "${BuildConfig.API_URL}/menu"
-    private val client = OkHttpClient()
+    private val client = ClienteHttp.cliente
 
     // Llamar desde Dispatchers.IO. El precio llega como texto ("18900.00") y se convierte a entero.
     fun obtenerMenu(onExito: (List<CategoriaMenu>) -> Unit, onError: (String) -> Unit) {
