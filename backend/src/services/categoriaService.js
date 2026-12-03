@@ -1,19 +1,27 @@
 // Lógica de negocio del módulo Categoría.
 const categoriaRepository = require('../repositories/categoriaRepository');
 
+const LARGO_MAXIMO_NOMBRE = 100; // VARCHAR(100) en Categoria.nombre
+
+// Limpia y valida el nombre; lanza DATOS_INVALIDOS si está vacío o excede la columna
+function validarNombre(nombre) {
+  const nombreLimpio = (nombre || '').trim();
+  if (!nombreLimpio || nombreLimpio.length > LARGO_MAXIMO_NOMBRE) {
+    const error = new Error(`El nombre de la categoría es obligatorio y máximo de ${LARGO_MAXIMO_NOMBRE} caracteres`);
+    error.codigo = 'DATOS_INVALIDOS';
+    throw error;
+  }
+  return nombreLimpio;
+}
+
 /**
  * Crea una categoría nueva.
  * Valida que el nombre no esté vacío y maneja el error de nombre duplicado (UNIQUE).
  * @param {string} nombre
  */
 async function crearCategoria(nombre) {
-  const nombreLimpio = (nombre || '').trim();
-
-  if (!nombreLimpio) {
-    const error = new Error('El nombre de la categoría es obligatorio');
-    error.codigo = 'DATOS_INVALIDOS';
-    throw error;
-  }
+  
+  const nombreLimpio = validarNombre(nombre);
 
   try {
     const id = await categoriaRepository.crearCategoria(nombreLimpio);
@@ -41,13 +49,7 @@ async function listarCategorias() {
  * @param {string} nombre
  */
 async function actualizarCategoria(id, nombre) {
-  const nombreLimpio = (nombre || '').trim();
-
-  if (!nombreLimpio) {
-    const error = new Error('El nombre de la categoría es obligatorio');
-    error.codigo = 'DATOS_INVALIDOS';
-    throw error;
-  }
+  const nombreLimpio = validarNombre(nombre);
 
   try {
     const filasAfectadas = await categoriaRepository.actualizarCategoria(id, nombreLimpio);

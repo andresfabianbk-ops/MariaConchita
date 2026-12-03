@@ -18,7 +18,7 @@ const obtenerMenuCompleto = async () => {
           .filter(i => i.id_producto === p.id)
           .map(i => ({ id_insumo: i.id_insumo, nombre: i.ingrediente, es_excluible: !!i.es_excluible  }))
       }))
-  }));
+  })).filter((categoria) => categoria.productos.length > 0); // el Mesero no ve categorías vacías
 };
 
 // Devuelve todos los productos (disponibles e inactivos) con su receta, para el panel de Administrador
@@ -87,40 +87,49 @@ const validarReceta = (receta) => {
   });
 };
 
+const LARGO_MAXIMO_NOMBRE = 100;   // VARCHAR(100) en Producto.nombre
+const PRECIO_MAXIMO = 99999999.99; // límite de DECIMAL(10,2)
+
+// Valida nombre, precio y categoría (comunes a crear y editar); devuelve el nombre limpio
+const validarDatosProducto = (nombre, precio, id_categoria) => {
+  const nombreLimpio = (nombre || '').trim();
+  let mensaje = null;
+
+  if (!nombreLimpio || nombreLimpio.length > LARGO_MAXIMO_NOMBRE) {
+    mensaje = `El nombre del producto es obligatorio y máximo de ${LARGO_MAXIMO_NOMBRE} caracteres`;
+  } else if (typeof precio !== 'number' || !Number.isFinite(precio) || precio <= 0 || precio > PRECIO_MAXIMO) {
+    mensaje = 'El precio debe ser un número mayor a 0';
+  } else if (!Number.isInteger(Number(id_categoria)) || Number(id_categoria) <= 0) {
+    mensaje = 'Debe indicar la categoría del producto';
+  }
+
+  if (mensaje) {
+    const error = new Error(mensaje);
+    error.codigo = 'DATOS_INVALIDOS';
+    throw error;
+  }
+  return nombreLimpio;
+};
+
+// Traduce el error de llave foránea de MySQL: distingue insumo inexistente de categoría inexistente
+const traducirErrorLlaveForanea = (error) => {
+  if (error.code !== 'ER_NO_REFERENCED_ROW_2') return error;
+  const esInsumo = (error.sqlMessage || '').includes('id_insumo');
+  const errorTraducido = new Error(esInsumo ? 'Un insumo de la receta no existe' : 'La categoría indicada no existe');
+  errorTraducido.codigo = 'DATOS_INVALIDOS';
+  return errorTraducido;
+};
+
 // Valida y crea un nuevo producto
 const registrarProducto = async (nombre, precio, id_categoria, disponible, receta) => {
-  const nombreLimpio = (nombre || '').trim();
-
-  if (!nombreLimpio) {
-    const error = new Error('El nombre del producto es obligatorio');
-    error.codigo = 'DATOS_INVALIDOS';
-    throw error;
-  }
-
-  if (typeof precio !== 'number' || precio <= 0) {
-    const error = new Error('El precio debe ser un número mayor a 0');
-    error.codigo = 'DATOS_INVALIDOS';
-    throw error;
-  }
-
-  if (!id_categoria) {
-    const error = new Error('Debe indicar la categoría del producto');
-    error.codigo = 'DATOS_INVALIDOS';
-    throw error;
-  }
-
+  const nombreLimpio = validarDatosProducto(nombre, precio, id_categoria);
   const recetaValidada = validarReceta(receta);
 
   try {
     const id = await crearProducto(nombreLimpio, precio, id_categoria, disponible ?? true, recetaValidada);
     return { id_producto: id, nombre: nombreLimpio, precio, id_categoria, disponible: disponible ?? true };
   } catch (error) {
-    if (error.code === 'ER_NO_REFERENCED_ROW_2') {
-      const errorCategoria = new Error('La categoría indicada no existe');
-      errorCategoria.codigo = 'DATOS_INVALIDOS';
-      throw errorCategoria;
-    }
-    throw error;
+    throw traducirErrorLlaveForanea(error);
   }
 };
 
@@ -134,23 +143,21 @@ const editarProducto = async (id, nombre, precio, id_categoria, disponible, rece
     throw error;
   }
 
-  const nombreLimpio = (nombre || '').trim();
+  const nombreLimpio = validarDatosProducto(nombre, precio, id_categoria);
 
-  if (!nombreLimpio) {
-    const error = new Error('El nombre del producto es obligatorio');
-    error.codigo = 'DATOS_INVALIDOS';
-    throw error;
-  }
-
-  if (typeof precio !== 'number' || precio <= 0) {
-    const error = new Error('El precio debe ser un número mayor a 0');
+  if (typeof disponible !== 'boolean') {
+    const error = new Error('disponible debe ser verdadero o falso');
     error.codigo = 'DATOS_INVALIDOS';
     throw error;
   }
 
   const recetaValidada = validarReceta(receta);
 
-  await actualizarProducto(id, nombreLimpio, precio, id_categoria, disponible, recetaValidada);
+  try {
+    await actualizarProducto(id, nombreLimpio, precio, id_categoria, disponible, recetaValidada);
+  } catch (error) {
+    throw traducirErrorLlaveForanea(error);
+  }
   return { id_producto: Number(id), nombre: nombreLimpio, precio, id_categoria, disponible };
 };
 

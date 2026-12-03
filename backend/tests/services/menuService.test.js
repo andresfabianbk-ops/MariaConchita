@@ -48,7 +48,7 @@ describe('obtenerMenuCompleto', () => {
     ]);
   });
 
-  test('2. categoría sin productos devuelve lista vacía', async () => {
+  test('2. categoría sin productos disponibles se omite del menú', async () => {
     repo.obtenerCategoriasConProductos.mockResolvedValue({
       categorias: [{ id_categoria: 2, nombre: 'Bebidas' }],
       productos: []
@@ -57,7 +57,7 @@ describe('obtenerMenuCompleto', () => {
 
     const menu = await obtenerMenuCompleto();
 
-    expect(menu).toEqual([{ categoria: 'Bebidas', productos: [] }]);
+        expect(menu).toEqual([]); // las categorías sin productos disponibles no se envían al Mesero
   });
 });
 
@@ -85,7 +85,7 @@ describe('registrarProducto', () => {
 
     const resultado = await registrarProducto('  Sopa  ', 5000, 1);
 
-    expect(repo.crearProducto).toHaveBeenCalledWith('Sopa', 5000, 1, true);
+    expect(repo.crearProducto).toHaveBeenCalledWith('Sopa', 5000, 1, true, undefined); // sin receta: undefined = no tocarla
     expect(resultado).toEqual({ id_producto: 7, nombre: 'Sopa', precio: 5000, id_categoria: 1, disponible: true });
   });
 
@@ -121,7 +121,7 @@ describe('editarProducto', () => {
 
     const resultado = await editarProducto('1', ' Sopa ', 6000, 2, false);
 
-    expect(repo.actualizarProducto).toHaveBeenCalledWith('1', 'Sopa', 6000, 2, false);
+    expect(repo.actualizarProducto).toHaveBeenCalledWith('1', 'Sopa', 6000, 2, false, undefined); // sin receta: undefined = no tocarla
     expect(resultado).toEqual({ id_producto: 1, nombre: 'Sopa', precio: 6000, id_categoria: 2, disponible: false });
   });
 });

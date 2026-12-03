@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Gestion de Empleados — Panel de Administrador MariaConchita</title>
+  <title>Gestión de Empleados — Panel de Administrador MariaConchita</title>
   <link rel="stylesheet" href="../../css/main.css">
 </head>
 <body>
@@ -22,7 +22,7 @@
             <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
           </button>
           <div>
-            <h1 class="topbar__titulo">Gestion de Empleados</h1>
+            <h1 class="topbar__titulo">Gestión de Empleados</h1>
             <p class="topbar__subtitulo">Personal del restaurante y sus cuentas de acceso al sistema</p>
           </div>
         </div>
@@ -122,7 +122,7 @@
           </div>
         </div>
         
-        <!-- Matriz de permisos por rol (RF11) -->
+        <!-- Matriz de permisos por rol (RF09: empleados = usuarios) -->
         <div class="tarjeta">
           <div class="tarjeta__encabezado">
             <h2 class="tarjeta__encabezado-titulo">Matriz de permisos por rol</h2>
@@ -142,20 +142,20 @@
                 <tr>
                   <td>Menú digital</td>
                   <td style="text-align:center;">✓</td>
-                  <td style="text-align:center;">—</td>
+                  <td style="text-align:center;">solo lectura</td>
                   <td style="text-align:center;">—</td>
                   <td style="text-align:center;">Solo lectura</td>
                 </tr>
                 <tr>
                   <td>Pedidos en mesa</td>
                   <td style="text-align:center;">—</td>
-                  <td style="text-align:center;">—</td>
+                  <td style="text-align:center;">✓</td>
                   <td style="text-align:center;">—</td>
                   <td style="text-align:center;">✓</td>
                 </tr>
                 <tr>
                   <td>Pedidos a domicilio y caja</td>
-                  <td style="text-align:center;">—</td>
+                  <td style="text-align:center;">✓</td>
                   <td style="text-align:center;">✓</td>
                   <td style="text-align:center;">—</td>
                   <td style="text-align:center;">—</td>
@@ -227,7 +227,7 @@
               </div>
               <div class="campo">
                 <label for="emp-numero-documento">Número de documento</label>
-                <input type="text" id="emp-numero-documento" inputmode="numeric" maxlength="10" data-solo-digitos placeholder="Ej. 1012345678">
+                <input type="text" id="emp-numero-documento" inputmode="numeric" maxlength="15" data-solo-digitos placeholder="Ej. 1012345678">
               </div>
               <div class="campo">
                 <label for="emp-fecha-nacimiento">Fecha de nacimiento</label>
@@ -239,7 +239,7 @@
               </div>
               <div class="campo campo--ancho-completo">
                 <label for="emp-correo">Correo <span class="ayuda">(también es su usuario de acceso)</span></label>
-                <input type="email" id="emp-correo" placeholder="correo@mariaconchita.com">
+                <input type="email" id="emp-correo" placeholder="correo@mariaconchita.com" maxlength="100" autocomplete="off">
               </div>
               <div class="campo">
                 <label for="emp-rol">Rol</label>
@@ -252,7 +252,7 @@
               </div>
               <div class="campo" id="campo-clave">
                 <label for="emp-clave">Contraseña</label>
-                <input type="password" id="emp-clave" placeholder="Mínimo 6 caracteres">
+                <input type="password" id="emp-clave" placeholder="Mínimo 6 caracteres" autocomplete="new-password">
               </div>
             </div>
           </div>
@@ -316,7 +316,7 @@
             <p style="font-size:0.9rem; margin-bottom:1rem;">Nueva contraseña para <strong data-nombre-a-restablecer>este empleado</strong>.</p>
             <div class="campo">
               <label for="nueva-clave">Nueva contraseña</label>
-              <input type="password" id="nueva-clave" placeholder="Mínimo 6 caracteres">
+              <input type="password" id="nueva-clave" placeholder="Mínimo 6 caracteres" autocomplete="new-password">
             </div>
           </div>
           <div class="modal__pie">

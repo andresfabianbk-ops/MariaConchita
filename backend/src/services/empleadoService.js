@@ -28,7 +28,7 @@ const CARGOS_VALIDOS = ['Administrador', 'Mesero', 'Cajero', 'Cocinero'];
 const LETRAS = 'A-Za-zÁÉÍÓÚÜÑáéíóúüñ';
 // 2 a 50 caracteres: empieza y termina en letra; adentro admite espacios, apóstrofe y guion
 const REGEX_NOMBRE = new RegExp(`^[${LETRAS}][${LETRAS}\\s'-]{0,48}[${LETRAS}]$`);
-const REGEX_DOCUMENTO = /^\d{5,10}$/;
+const REGEX_DOCUMENTO = /^\d{5,15}$/;
 const REGEX_CELULAR = /^\d{10}$/;
 const REGEX_CORREO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const REGEX_FECHA = /^\d{4}-\d{2}-\d{2}$/;
@@ -50,7 +50,7 @@ const validarDatosEmpleado = (datos, { esCreacion }) => {
       lanzarDatosInvalidos('Tipo de documento inválido (CC, PPT o PEP)');
     }
     if (!REGEX_DOCUMENTO.test(String(numeroDocumento ?? ''))) {
-      lanzarDatosInvalidos('El documento debe tener entre 5 y 10 dígitos');
+      lanzarDatosInvalidos('El documento debe tener entre 5 y 15 dígitos');
     }
 
     const fechaTexto = String(fechaNacimiento ?? '');
@@ -206,6 +206,13 @@ const editarEmpleado = async (id, datosEmpleado, idModificador) => {
   }
 
   validarDatosEmpleado(datosEmpleado, { esCreacion: false });
+
+  // Un Administrador no puede quitarse a sí mismo el cargo: el sistema podría quedar sin administrador
+  if (Number(id) === Number(idModificador) && cargo !== 'Administrador') {
+    const error = new Error('No puedes cambiar tu propio cargo');
+    error.codigo = 'OPERACION_NO_PERMITIDA';
+    throw error;
+  }
 
   const correoDuplicado = await existeCorreoDuplicado(correo, id);
   if (correoDuplicado) {

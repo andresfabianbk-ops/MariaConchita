@@ -17,6 +17,7 @@ async function cargarCategorias() {
     renderizarCategorias(categoriasCache);
     poblarSelectCategoriasProducto('prod-categoria');
     poblarSelectCategoriasProducto('filtro-categoria-producto', true);
+    if (productosCache.length) aplicarFiltrosProductos(); // repinta el nombre de categoría en Productos
   } catch (error) {
     // El error ya se notificó dentro de peticionApi
   }
@@ -97,7 +98,7 @@ function renderizarCategorias(categorias) {
     const contenido = productosDeCategoria.length === 0
       ? '<p class="texto-atenuado">Sin productos en esta categoría</p>'
       : `<ul class="lista-productos-acordeon">
-          ${productosDeCategoria.map((p) => `<li>${escaparHtml(p.nombre)} — $ ${Number(p.precio).toLocaleString('es-CO')}</li>`).join('')}
+          ${productosDeCategoria.map((p) => `<li>${escaparHtml(p.nombre)} — $ ${Number(p.precio).toLocaleString('es-CO')}${p.disponible ? '' : ' <span class="texto-atenuado">(no disponible)</span>'}</li>`).join('')}
         </ul>`;
 
     const nuevaFila = document.createElement('tr');
@@ -121,9 +122,13 @@ function poblarSelectCategoriasProducto(idSelect = 'prod-categoria', incluirToda
     .map((categoria) => `<option value="${categoria.id_categoria}">${escaparHtml(categoria.nombre)}</option>`)
     .join('');
 
+  const valorPrevio = select.value; // se conserva la opción elegida al repoblar
   select.innerHTML = incluirTodas
     ? `<option value="">Todas las categorías</option>${opciones}`
     : opciones;
+  if (valorPrevio && categoriasCache.some((c) => c.id_categoria == valorPrevio)) {
+    select.value = valorPrevio;
+  }
 }
 
 // Asigna los listeners de editar/eliminar a los botones recién creados
@@ -284,7 +289,7 @@ function renderizarProductos(productos) {
           <button class="btn-icono" data-editar-producto="${producto.id_producto}" aria-label="Editar producto" title="Editar">
             <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
           </button>
-          <button class="btn-icono" data-eliminar-producto="${producto.id_producto}" aria-label="Eliminar producto" title="Eliminar">
+          <button class="btn-icono" data-eliminar-producto="${producto.id_producto}" aria-label="Desactivar producto" title="Desactivar"">
             <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
           </button>
         </div>
@@ -357,10 +362,9 @@ function asignarEventosProductos() {
       if (!producto) return;
 
       const confirmar = await confirmarAccion({
-        titulo: 'Eliminar producto',
-        mensaje: `¿Seguro que deseas eliminar "${producto.nombre}" del menú digital?`,
-        textoConfirmar: 'Eliminar',
-        peligro: true
+        titulo: 'Desactivar producto',
+        mensaje: `¿Seguro que deseas desactivar "${producto.nombre}"? Dejará de mostrarse en la app del Mesero.`,
+        textoConfirmar: 'Desactivar',
       });
       if (!confirmar) return;
 

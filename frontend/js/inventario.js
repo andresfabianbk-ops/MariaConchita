@@ -141,10 +141,16 @@ function poblarSelectMovimiento() {
     .join('');
 }
 
+// Deja el modal de movimiento limpio (sin valores de un intento anterior)
+function limpiarFormularioMovimiento(idInsumo = '') {
+  document.getElementById('form-movimiento').reset();
+  document.getElementById('mov-insumo').value = idInsumo;
+}
+
 // Abre el modal de movimiento con el insumo de la fila ya seleccionado
 function abrirMovimientoDeInsumo(idInsumo) {
   document.getElementById('modal-movimiento').classList.add('visible');
-  document.getElementById('mov-insumo').value = idInsumo;
+  limpiarFormularioMovimiento(idInsumo);;
 }
 
 // Envía la entrada o merma al backend
@@ -263,6 +269,11 @@ function inicializarInventario() {
     if (botonEditar) abrirEdicionInsumo(botonEditar.dataset.editarInsumo);
   });
 
+  // "Registrar movimiento" (barra superior) abre el modal limpio y sin insumo elegido
+  document.querySelectorAll('[data-abrir-modal="modal-movimiento"]').forEach((boton) => {
+    boton.addEventListener('click', () => limpiarFormularioMovimiento());
+  });
+  
   inicializarBotonNuevoInsumo();
   inicializarFormularioMovimiento();
   inicializarFormularioInsumo();

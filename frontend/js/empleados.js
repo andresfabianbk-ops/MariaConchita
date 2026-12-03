@@ -125,6 +125,7 @@ function asignarEventosEmpleados() {
 
       idEmpleadoRestablecer = empleado.id;
       document.querySelector('[data-nombre-a-restablecer]').textContent = `${empleado.nombres} ${empleado.apellidos}`;
+      document.getElementById('form-restablecer').reset(); // sin la contraseña escrita en un uso anterior
       document.getElementById('modal-restablecer').classList.add('visible');
     });
   });
@@ -153,7 +154,7 @@ function asignarEventosEmpleados() {
     });
   });
 
-  // Switch Activo/Inactivo: borrado lógico / reactivación inmediata
+// Switch Activo/Bloqueado: bloquea o reactiva al instante (eliminar es el icono de la papelera)
   document.querySelectorAll('[data-toggle-estado-empleado]').forEach((interruptor) => {
     interruptor.addEventListener('change', async () => {
       const id = interruptor.dataset.toggleEstadoEmpleado;
@@ -208,6 +209,9 @@ function inicializarFormularioEmpleado() {
       return;
     }
 
+    const botonEnviar = evento.target.querySelector('[type="submit"]');
+    botonEnviar.disabled = true; // evita doble envío mientras responde el servidor
+
     try {
       if (id) {
         await peticionApi(`/empleados/${id}`, { method: 'PUT', body: JSON.stringify(datos) });
@@ -226,6 +230,8 @@ function inicializarFormularioEmpleado() {
       cargarEmpleados();
     } catch (error) {
       // El error ya se notificó dentro de peticionApi
+        } finally {
+      botonEnviar.disabled = false;
     }
   });
 }
@@ -241,6 +247,8 @@ function inicializarFormularioRestablecer() {
       return;
     }
 
+    const botonEnviar = evento.target.querySelector('[type="submit"]');
+    botonEnviar.disabled = true; // evita doble envío mientras responde el servidor
     try {
       await peticionApi(`/empleados/${idEmpleadoRestablecer}/contrasena`, {
         method: 'PUT',
@@ -248,13 +256,14 @@ function inicializarFormularioRestablecer() {
       });
       mostrarNotificacion('Contraseña restablecida correctamente', 'exito');
       cerrarModal(document.getElementById('modal-restablecer'));
+      evento.target.reset(); // no deja la contraseña escrita en el formulario
     } catch (error) {
       // El error ya se notificó dentro de peticionApi
+    } finally {
+      botonEnviar.disabled = false;
     }
   });
 }
-
-
 // Punto de entrada: solo actúa si estamos en empleados.html
 function inicializarEmpleados() {
   if (!document.getElementById('tbody-empleados')) return;

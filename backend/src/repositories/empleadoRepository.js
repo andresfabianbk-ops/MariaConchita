@@ -34,12 +34,12 @@ const guardarEmpleado = async (empleado) => {
   }
 };
 
-// Retorna todos los empleados registrados
+// Retorna todos los empleados registrados (sin la contraseña: el listado no la necesita)
 const obtenerEmpleados = async () => {
   const [filas] = await db.query(`
     SELECT u.id_usuario, u.tipo_documento AS tipoDocumento, u.numero_documento AS numeroDocumento,
            u.nombres, u.apellidos, DATE_FORMAT(u.fecha_nacimiento, '%Y-%m-%d') AS fechaNacimiento, u.correo, u.celular,
-           u.contrasena, r.nombre AS cargo, u.estado
+           r.nombre AS cargo, u.estado
     FROM Usuario u
     JOIN Rol r ON u.id_rol = r.id_rol
   `);
@@ -72,14 +72,24 @@ const obtenerEmpleadoPorId = async (id) => {
 
 // Actualiza los datos editables de un empleado (no incluye contraseña) y registra la auditoría
 const actualizarEmpleado = async (id, empleado, idModificador = null) => {
-  const [resultado] = await db.query(
-    `UPDATE Usuario
-     SET nombres = ?, apellidos = ?, correo = ?, celular = ?, id_rol = (SELECT id_rol FROM Rol WHERE nombre = ?),
-         ultima_modificacion = NOW(), modificado_por = ?
-     WHERE id_usuario = ?`,
-    [empleado.nombres, empleado.apellidos, empleado.correo, empleado.celular, empleado.cargo, idModificador, id]
-  );
-  return resultado.affectedRows;
+  try {
+    const [resultado] = await db.query(
+      `UPDATE Usuario
+       SET nombres = ?, apellidos = ?, correo = ?, celular = ?, id_rol = (SELECT id_rol FROM Rol WHERE nombre = ?),
+           ultima_modificacion = NOW(), modificado_por = ?
+       WHERE id_usuario = ?`,
+      [empleado.nombres, empleado.apellidos, empleado.correo, empleado.celular, empleado.cargo, idModificador, id]
+    );
+    return resultado.affectedRows;
+  } catch (error) {
+    // Dos ediciones simultáneas con el mismo correo: el índice único lo detecta aunque el service ya validó
+    if (error.code === 'ER_DUP_ENTRY') {
+      const duplicado = new Error('Ya existe otro empleado registrado con ese correo');
+      duplicado.codigo = 'DUPLICADO';
+      throw duplicado;
+    }
+    throw error;
+  }
 };
 
 // Cambia el estado del empleado y registra la auditoría

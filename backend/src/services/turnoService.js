@@ -128,7 +128,7 @@ const consultarTurnoActual = (idUsuario) => obtenerTurnoAbiertoDeHoy(idUsuario);
 // Marca inicio o cierre de un empleado en una terminal compartida:
 // se identifica con documento y contraseña, y la acción llega explícita ('inicio' o 'cierre')
 const registrarTurnoEmpleado = async (numeroDocumento, contrasena, accion) => {
-  if (!/^\d{1,10}$/.test(String(numeroDocumento ?? '')) || !contrasena) {
+  if (!/^\d{1,15}$/.test(String(numeroDocumento ?? '')) || !contrasena) { // hasta 15: un PEP tiene 15 dígitos
     throw crearError('Documento y contraseña son obligatorios', 'DATOS_INVALIDOS');
   }
   if (accion !== 'inicio' && accion !== 'cierre') {

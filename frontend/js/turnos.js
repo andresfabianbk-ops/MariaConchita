@@ -1,13 +1,8 @@
 /* ==========================================================================
    turnos.js — Registro de turnos (ingreso/salida) en empleados.html.
-   Depende de api.js (peticionApi) y ui.js (escaparHtml). Se carga antes de admin.js.
+   Depende de api.js (peticionApi), ui.js (escaparHtml) y empleados.js (empleadosCache y formatearFechaHora, que se definen allí). Se carga antes de admin.js.
    ========================================================================== */
 
-   // Formatea una fecha/hora del backend en la zona del navegador (vacío si no hay valor)
-function formatearFechaHora(valor) {
-  if (!valor) return '';
-  return new Date(valor).toLocaleString('es-CO', { dateStyle: 'short', timeStyle: 'short' });
-}
 
 // Llena el selector de empleados del registro de turnos con empleadosCache
 function llenarFiltroEmpleadosTurnos() {
@@ -50,7 +45,7 @@ function renderizarTurnos(turnos) {
       <td>${escaparHtml(t.nombres)} ${escaparHtml(t.apellidos)}</td>
       <td>${escaparHtml(t.cargo)}</td>
       <td>${formatearFechaHora(t.hora_inicio)}</td>
-      <td>${formatearFechaHora(t.hora_fin)}</td>
+      <td>${formatearFechaHora(t.hora_fin) || '<span class="texto-atenuado">Sin cierre</span>'}</td>
     </tr>`).join('');
 }
 

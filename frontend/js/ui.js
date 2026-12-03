@@ -209,7 +209,7 @@ function abrirMarcarTurno() {
         <div class="form-grid form-grid--simple">
           <div class="campo">
             <label for="turno-documento">Número de documento</label>
-            <input type="text" id="turno-documento" inputmode="numeric" maxlength="10" required>
+            <input type="text" id="turno-documento" inputmode="numeric" maxlength="15 required>
           </div>
           <div class="campo">
             <label for="turno-contrasena">Contraseña</label>

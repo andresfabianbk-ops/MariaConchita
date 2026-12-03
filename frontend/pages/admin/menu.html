@@ -63,7 +63,7 @@
           </div>
 
           <div class="tarjeta">
-            <!-- Estado vacío: sin datos conectados en esta entrega de diseño -->
+          <!-- Estado vacío: se oculta cuando menu.js carga productos -->
             <div class="estado-vacio">
               <div class="estado-vacio__icono">
                 <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5a2 2 0 0 1 2-2h9l5 5v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"/><path d="M14 3v5h5"/></svg>
@@ -72,6 +72,7 @@
               <p class="estado-vacio__texto">Los productos que agregues aparecerán aquí, organizados por categoría, listos para mostrarse en Mesero, Cajero y Cocina.</p>
               <button class="btn btn-primario" data-abrir-modal="modal-producto">Agregar el primer producto</button>
             </div>
+          </div>
         </section>
 
         <!-- ===== PANEL: CATEGORÍAS ===== -->
@@ -112,16 +113,16 @@
           <div class="form-grid">
             <div class="campo campo--ancho-completo">
               <label for="prod-nombre">Nombre del producto</label>
-              <input type="text" id="prod-nombre" placeholder="Ej. Hamburguesa Clásica">
+              <input type="text" id="prod-nombre" placeholder="Ej. Hamburguesa Clásica" required maxlength="100">
             </div>
             <div class="campo">
               <label for="prod-categoria">Categoría</label>
-              <select id="prod-categoria">
+              <select id="prod-categoria" required>
               </select>
             </div>
             <div class="campo">
               <label for="prod-precio">Precio (COP)</label>
-              <input type="number" id="prod-precio" placeholder="0">
+              <input type="number" id="prod-precio" placeholder="0" min="1" step="1" required>
             </div>
             <div class="campo campo--ancho-completo">
               <label>Ingredientes (receta)</label>
@@ -162,7 +163,7 @@
         <div class="modal__cuerpo">
           <div class="campo">
             <label for="cat-nombre">Nombre de la categoría</label>
-            <input type="text" id="cat-nombre" placeholder="Ej. Salchipapas">
+            <input type="text" id="cat-nombre" placeholder="Ej. Salchipapas" required maxlength="100">
           </div>
         </div>
         <div class="modal__pie">
@@ -172,7 +173,7 @@
       </form>
     </div>
   </div>
-  
+  </div><!-- /.app-admin -->
   <script src="../../js/config.js"></script>
   <script src="../../js/sesion.js"></script>
   <script src="../../js/api.js"></script>
