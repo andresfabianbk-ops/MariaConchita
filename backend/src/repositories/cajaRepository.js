@@ -122,7 +122,7 @@ const cerrarCaja = async ({ efectivoContado, idUsuario }) => {
 // id de la caja abierta hoy (o null). Lo usará pagoRepository para exigir caja abierta
 const obtenerIdCajaAbiertaHoy = async (conexion = db) => {
   const [filas] = await conexion.query(
-    'SELECT id_caja FROM Caja WHERE fecha = CURDATE() AND hora_cierre IS NULL LIMIT 1 LOCK IN SHARE MODE'
+    'SELECT id_caja FROM Caja WHERE fecha = CURDATE() AND hora_cierre IS NULL LIMIT 1 FOR UPDATE'
   );
   return filas.length === 0 ? null : filas[0].id_caja;
 };
