@@ -16,6 +16,30 @@
 /*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
 
 --
+-- Table structure for table `caja`
+--
+
+DROP TABLE IF EXISTS `caja`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `caja` (
+  `id_caja` int NOT NULL AUTO_INCREMENT,
+  `fecha` date NOT NULL,
+  `fondo_inicial` decimal(10,2) NOT NULL,
+  `id_usuario_apertura` int NOT NULL,
+  `hora_apertura` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `hora_cierre` datetime DEFAULT NULL,
+  `id_usuario_cierre` int DEFAULT NULL,
+  `efectivo_contado` decimal(10,2) DEFAULT NULL,
+  `diferencia` decimal(10,2) DEFAULT NULL,
+  PRIMARY KEY (`id_caja`),
+  UNIQUE KEY `uq_caja_fecha` (`fecha`),
+  KEY `fk_caja_usuario_apertura` (`id_usuario_apertura`),
+  KEY `fk_caja_usuario_cierre` (`id_usuario_cierre`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
 -- Table structure for table `categoria`
 --
 
@@ -27,7 +51,7 @@ CREATE TABLE `categoria` (
   `nombre` varchar(100) NOT NULL,
   PRIMARY KEY (`id_categoria`),
   UNIQUE KEY `nombre` (`nombre`)
-) ENGINE=InnoDB AUTO_INCREMENT=15 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=28 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -42,7 +66,7 @@ CREATE TABLE `cliente` (
   `nombre` varchar(100) NOT NULL,
   `telefono` varchar(20) NOT NULL,
   PRIMARY KEY (`id_cliente`)
-) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -80,7 +104,7 @@ CREATE TABLE `detallepedido` (
   KEY `fk_detalle_producto` (`id_producto`),
   CONSTRAINT `fk_detalle_pedido` FOREIGN KEY (`id_pedido`) REFERENCES `pedido` (`id_pedido`),
   CONSTRAINT `fk_detalle_producto` FOREIGN KEY (`id_producto`) REFERENCES `producto` (`id_producto`)
-) ENGINE=InnoDB AUTO_INCREMENT=16 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -94,11 +118,39 @@ CREATE TABLE `domicilio` (
   `id_domicilio` int NOT NULL AUTO_INCREMENT,
   `id_pedido` int NOT NULL,
   `direccion` varchar(150) NOT NULL,
-  `estado` enum('En camino','Entregado') NOT NULL DEFAULT 'En camino',
+  `costo_envio` decimal(10,2) NOT NULL DEFAULT '0.00',
+  `estado` enum('Pendiente','En camino','Entregado') NOT NULL DEFAULT 'Pendiente',
   PRIMARY KEY (`id_domicilio`),
   UNIQUE KEY `id_pedido` (`id_pedido`),
   CONSTRAINT `fk_domicilio_pedido` FOREIGN KEY (`id_pedido`) REFERENCES `pedido` (`id_pedido`)
-) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Table structure for table `empleadoeliminado`
+--
+
+DROP TABLE IF EXISTS `empleadoeliminado`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `empleadoeliminado` (
+  `id_empleado_eliminado` int NOT NULL AUTO_INCREMENT,
+  `id_usuario_original` int NOT NULL,
+  `tipo_documento` enum('CC','PPT','PEP') NOT NULL,
+  `numero_documento` varchar(15) NOT NULL,
+  `nombres` varchar(100) NOT NULL,
+  `apellidos` varchar(100) NOT NULL,
+  `fecha_nacimiento` date NOT NULL,
+  `correo` varchar(100) NOT NULL,
+  `celular` varchar(20) DEFAULT NULL,
+  `cargo` varchar(50) NOT NULL,
+  `fecha_registro` datetime NOT NULL,
+  `fecha_eliminacion` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `eliminado_por` int DEFAULT NULL,
+  PRIMARY KEY (`id_empleado_eliminado`),
+  KEY `idx_empleado_eliminado_usuario` (`id_usuario_original`),
+  KEY `idx_empleado_eliminado_documento` (`numero_documento`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -136,7 +188,7 @@ CREATE TABLE `insumo` (
   `fecha_actualizacion` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id_insumo`),
   UNIQUE KEY `nombre` (`nombre`)
-) ENGINE=InnoDB AUTO_INCREMENT=28 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=33 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -152,7 +204,7 @@ CREATE TABLE `mesa` (
   `estado` enum('Libre','Ocupada') NOT NULL DEFAULT 'Libre',
   PRIMARY KEY (`id_mesa`),
   UNIQUE KEY `numero` (`numero`)
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -191,8 +243,11 @@ CREATE TABLE `pago` (
   `metodo` enum('Efectivo','Nequi','Daviplata','Tarjeta') NOT NULL,
   `valor` decimal(10,2) NOT NULL,
   `fecha` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `id_caja` int DEFAULT NULL,
   PRIMARY KEY (`id_pago`),
   KEY `fk_pago_factura` (`id_factura`),
+  KEY `fk_pago_caja` (`id_caja`),
+  CONSTRAINT `fk_pago_caja` FOREIGN KEY (`id_caja`) REFERENCES `caja` (`id_caja`),
   CONSTRAINT `fk_pago_factura` FOREIGN KEY (`id_factura`) REFERENCES `factura` (`id_factura`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
@@ -209,15 +264,16 @@ CREATE TABLE `pedido` (
   `id_cliente` int DEFAULT NULL,
   `id_mesa` int DEFAULT NULL,
   `fecha` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `estado` enum('Pendiente','En preparación','Listo','Entregado') NOT NULL DEFAULT 'Pendiente',
+  `estado` enum('Pendiente','En preparación','Listo','Entregado','Cancelado') NOT NULL DEFAULT 'Pendiente',
   `pagado` tinyint(1) NOT NULL DEFAULT '0',
+  `cancelacion_pendiente_cocina` tinyint(1) NOT NULL DEFAULT '0',
   PRIMARY KEY (`id_pedido`),
   KEY `fk_pedido_cliente` (`id_cliente`),
   KEY `fk_pedido_mesa` (`id_mesa`),
   CONSTRAINT `fk_pedido_cliente` FOREIGN KEY (`id_cliente`) REFERENCES `cliente` (`id_cliente`),
   CONSTRAINT `fk_pedido_mesa` FOREIGN KEY (`id_mesa`) REFERENCES `mesa` (`id_mesa`),
   CONSTRAINT `chk_pedido_origen` CHECK ((((`id_cliente` is not null) and (`id_mesa` is null)) or ((`id_cliente` is null) and (`id_mesa` is not null))))
-) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -236,7 +292,7 @@ CREATE TABLE `producto` (
   PRIMARY KEY (`id_producto`),
   KEY `fk_producto_categoria` (`id_categoria`),
   CONSTRAINT `fk_producto_categoria` FOREIGN KEY (`id_categoria`) REFERENCES `categoria` (`id_categoria`)
-) ENGINE=InnoDB AUTO_INCREMENT=42 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=51 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -286,9 +342,8 @@ CREATE TABLE `turno` (
   `hora_inicio` datetime NOT NULL,
   `hora_fin` datetime DEFAULT NULL,
   PRIMARY KEY (`id_turno`),
-  KEY `fk_turno_usuario` (`id_usuario`),
-  CONSTRAINT `fk_turno_usuario` FOREIGN KEY (`id_usuario`) REFERENCES `usuario` (`id_usuario`)
-) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+  KEY `fk_turno_usuario` (`id_usuario`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -300,8 +355,8 @@ DROP TABLE IF EXISTS `usuario`;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `usuario` (
   `id_usuario` int NOT NULL AUTO_INCREMENT,
-  `tipo_documento` enum('CC','TI','PPT','PEP') NOT NULL,
-  `numero_documento` varchar(10) NOT NULL,
+  `tipo_documento` enum('CC','PPT','PEP') NOT NULL,
+  `numero_documento` varchar(15) NOT NULL,
   `nombres` varchar(100) NOT NULL,
   `apellidos` varchar(100) NOT NULL,
   `fecha_nacimiento` date NOT NULL,
@@ -312,12 +367,18 @@ CREATE TABLE `usuario` (
   `estado` enum('Activo','Inactivo','Bloqueado') NOT NULL DEFAULT 'Activo',
   `cierres_vacios` int NOT NULL DEFAULT '0',
   `mes_cierres_vacios` char(7) DEFAULT NULL,
+  `ultima_modificacion` datetime DEFAULT NULL,
+  `modificado_por` int DEFAULT NULL,
+  `intentos_fallidos` int NOT NULL DEFAULT '0',
+  `fecha_registro` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id_usuario`),
   UNIQUE KEY `numero_documento` (`numero_documento`),
   UNIQUE KEY `correo` (`correo`),
   KEY `fk_usuario_rol` (`id_rol`),
+  KEY `fk_usuario_modificado_por` (`modificado_por`),
+  CONSTRAINT `fk_usuario_modificado_por` FOREIGN KEY (`modificado_por`) REFERENCES `usuario` (`id_usuario`) ON DELETE SET NULL,
   CONSTRAINT `fk_usuario_rol` FOREIGN KEY (`id_rol`) REFERENCES `rol` (`id_rol`)
-) ENGINE=InnoDB AUTO_INCREMENT=14 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=22 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 
@@ -329,4 +390,4 @@ CREATE TABLE `usuario` (
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-10-18 13:49:55
+-- Dump completed on 2026-12-03 20:00:10
