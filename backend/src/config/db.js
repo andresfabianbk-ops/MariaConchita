@@ -14,7 +14,15 @@ const pool = mysql.createPool({
     : undefined,
   connectTimeout: 20000,
   waitForConnections: true,
-  connectionLimit: 10
+  connectionLimit: 10,
+  timezone: '-05:00'
+});
+
+// Cada conexión nueva trabaja en hora de Colombia (UTC-5)
+pool.on('connection', (conexion) => {
+  conexion.query("SET time_zone = '-05:00'", (error) => {
+    if (error) console.error('No se pudo fijar la zona horaria:', error.message);
+  });
 });
 
 // Exporta la versión con promesas, para poder usar async/await
