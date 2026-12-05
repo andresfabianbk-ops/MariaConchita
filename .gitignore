@@ -16,3 +16,9 @@ local.properties
 .vscode/
 .DS_Store
 Thumbs.db
+
+# Generados
+backend/coverage/
+backend/esquema.sql
+backend/esquema.sqlcls
+*.zip

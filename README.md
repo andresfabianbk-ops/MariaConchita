@@ -7,17 +7,15 @@ Proyecto formativo del SENA, Tecnólogo en Análisis y Desarrollo de Software (A
 - **Aprendiz:** Andrés Fabián Cárdenas Torres
 - **Instructor:** Jorge Enrique Portella Cleves
 
-![Logo de MariaConchita](docs/imagenes/logo.png)
-<!-- [IMAGEN] Poner el logo en docs/imagenes/logo.png -->
-
 ## Enlaces
 
 | Recurso | Enlace |
 | --- | --- |
 | Aplicación web | https://mariaconchita.onrender.com |
+| Estado del servicio | https://mariaconchita.onrender.com/salud |
+| Repositorio | https://github.com/andresfabianbk-ops/MariaConchita |
 | Video de sustentación | [COMPLETAR enlace de YouTube] |
 | App Android (APK) | [COMPLETAR enlace de la Release v1.0 en GitHub] |
-| Estado del servicio | https://mariaconchita.onrender.com/salud |
 
 > El servicio gratuito entra en reposo tras 15 minutos sin uso. La primera carga puede tardar cerca de un minuto; espera y no recargues.
 
@@ -28,9 +26,9 @@ Proyecto formativo del SENA, Tecnólogo en Análisis y Desarrollo de Software (A
 | Administrador | andres@mariaconchita.com | Web |
 | Cajero | cajero@mariaconchita.com | Web |
 | Cocinero | cocinero@mariaconchita.com | Web |
-| Mesero | mesero@mariaconchita.com | App Android |
+| Mesero | [COMPLETAR correo del Mesero] | App Android |
 
-Contraseña de demostración: contraprueba123
+Contraseña de demostración: **[COMPLETAR]**
 
 Son cuentas de demostración. Tres intentos fallidos de inicio de sesión bloquean la cuenta; el Administrador puede reactivarla.
 
@@ -74,8 +72,17 @@ Cliente (web / Android) → Router → Controller → Service → Repository →
 | Service | Reglas de negocio |
 | Repository | Consultas SQL y transacciones |
 
-![Arquitectura](docs/imagenes/arquitectura.png)
-<!-- [IMAGEN] Diagrama de arquitectura del informe académico -->
+![Arquitectura](docs/Diagrama%20de%20arquitectura.png)
+
+## Diagramas
+
+| Diagrama | Archivo |
+| --- | --- |
+| Casos de uso | [docs/Diagrama casos de uso.png](docs/Diagrama%20casos%20de%20uso.png) |
+| Modelo entidad-relación | [docs/Diagrama MER.png](docs/Diagrama%20MER.png) |
+| BPMN-03 Selección y orden de pedidos | [docs/Diagrama BPMN 3.png](docs/Diagrama%20BPMN%203.png) |
+| BPMN-04 Preparación y entrega | [docs/Diagrama BPMN 4.png](docs/Diagrama%20BPMN%204.png) |
+| BPMN-05 Cobro del pedido | [docs/Diagrama BMPN 5.png](docs/Diagrama%20BMPN%205.png) |
 
 ## Tecnologías
 
@@ -91,59 +98,27 @@ Cliente (web / Android) → Router → Controller → Service → Repository →
 ## Estructura del repositorio
 
 ```
-.postman
-Backup
-mariaconchita-sistema
-postman
-mariaconchita-sistema\android
-mariaconchita-sistema\backend
-mariaconchita-sistema\docs
-mariaconchita-sistema\frontend
-mariaconchita-sistema\android\.kotlin
-mariaconchita-sistema\android\app
-mariaconchita-sistema\android\gradle
-mariaconchita-sistema\android\.kotlin\sessions
-mariaconchita-sistema\android\app\src
-mariaconchita-sistema\android\gradle\wrapper
-mariaconchita-sistema\backend\scripts
-mariaconchita-sistema\backend\src
-mariaconchita-sistema\backend\tests
-mariaconchita-sistema\backend\src\config
-mariaconchita-sistema\backend\src\controllers
-mariaconchita-sistema\backend\src\middlewares
-mariaconchita-sistema\backend\src\repositories
-mariaconchita-sistema\backend\src\routes
-mariaconchita-sistema\backend\src\services
-mariaconchita-sistema\backend\tests\services
-mariaconchita-sistema\docs\Diagrama de Actividades Proyecto MatiaConchita
-mariaconchita-sistema\frontend\css
-mariaconchita-sistema\frontend\img
-mariaconchita-sistema\frontend\js
-mariaconchita-sistema\frontend\pages
-mariaconchita-sistema\frontend\css\base
-mariaconchita-sistema\frontend\css\componentes
-mariaconchita-sistema\frontend\css\vistas
-mariaconchita-sistema\frontend\pages\admin
-postman\collections
-postman\documents
-postman\environments
-postman\flows
-postman\globals
-postman\mocks
-postman\specs
-postman\collections\MariaConchita - AA3 EV01
-postman\collections\MariaConchita - AA3 EV01\.resources
-postman\collections\MariaConchita - AA3 EV01\00 Preparación (auxiliares, sin casos)
-postman\collections\MariaConchita - AA3 EV01\01 Autenticación e inventario
-postman\collections\MariaConchita - AA3 EV01\02 Menú
-postman\collections\MariaConchita - AA3 EV01\03 Caja (apertura)
-postman\collections\MariaConchita - AA3 EV01\04 Pedidos
-postman\collections\MariaConchita - AA3 EV01\05 Pagos
-postman\collections\MariaConchita - AA3 EV01\06 Caja (cierre)
-postman\collections\MariaConchita - AA3 EV01\07 Inventario
-postman\collections\MariaConchita - AA3 EV01\08 Empleados
-postman\collections\MariaConchita - AA3 EV01\09 Turnos
-postman\collections\MariaConchita - AA3 EV01\10 Reportes y dashboard
+mariaconchita-sistema/
+├── android/                 App Android del Mesero (Kotlin + OkHttp)
+│   └── app/src/
+├── backend/
+│   ├── src/
+│   │   ├── config/          Conexión a la base de datos (db.js)
+│   │   ├── controllers/     Controllers
+│   │   ├── middlewares/     Token y roles
+│   │   ├── repositories/    Consultas SQL
+│   │   ├── routes/          Rutas
+│   │   ├── services/        Reglas de negocio
+│   │   └── index.js         Arranque del servidor
+│   ├── tests/services/      Pruebas con Jest
+│   └── package.json
+├── docs/                    Diagramas, manuales y casos de prueba
+├── frontend/
+│   ├── css/
+│   ├── img/
+│   ├── js/
+│   └── pages/               caja, cocina, pedidos y panel admin
+└── README.md
 ```
 
 ## Ejecución local
@@ -151,7 +126,7 @@ postman\collections\MariaConchita - AA3 EV01\10 Reportes y dashboard
 Requisitos: Node.js y MySQL.
 
 1. Clonar el repositorio y entrar a la carpeta `backend`.
-2. Crear la base de datos e importar el esquema (ver `docs/`).
+2. Crear la base de datos e importar el esquema (archivo `.sql` en `docs/`).
 3. Crear el archivo `.env` en `backend` con estas variables:
 
 ```
@@ -162,10 +137,9 @@ DB_USER=root
 DB_PASSWORD=[tu contraseña de MySQL]
 DB_NAME=mariaconchita_db
 JWT_SECRET=[una clave larga y secreta]
-
 ```
 
-Añade también la variable con el nombre de la base de datos que use `backend/src/config/db.js`. En producción se agrega `DB_SSL=true`.
+En producción se agrega `DB_SSL=true`.
 
 4. Instalar dependencias y arrancar:
 
@@ -184,40 +158,22 @@ node src/index.js
 2. Permitir la instalación desde orígenes desconocidos cuando el teléfono lo pida.
 3. Abrir la app e iniciar sesión con el usuario Mesero.
 
-Para compilarla desde el código, abrir la carpeta de Android en Android Studio y definir en `local.properties`:
+Para compilarla desde el código, abrir la carpeta `android` en Android Studio y definir en `local.properties`:
 
 ```
-api.url=https://mariaconchita.onrender.com/api/
+api.url=https://mariaconchita.onrender.com/api
 ```
-
-<!-- [COMPLETAR] Confirmar si api.url termina en /api/ o en la raíz, según BuildConfig.API_URL -->
-
-![App del mesero](docs/imagenes/app-mesero.png)
-<!-- [IMAGEN] Captura de la app del mesero -->
-
-## Capturas
-
-| Pantalla | Imagen |
-| --- | --- |
-| Inicio de sesión | ![login](docs/imagenes/login.png) |
-| Menú | ![menu](docs/imagenes/menu.png) |
-| Cocina | ![cocina](docs/imagenes/cocina.png) |
-| Caja | ![caja](docs/imagenes/caja.png) |
-| Dashboard | ![dashboard](docs/imagenes/dashboard.png) |
-
-<!-- [IMAGEN] Guardar cada captura en docs/imagenes con el nombre indicado -->
 
 ## Pruebas
 
-Los casos de prueba están en `docs/casos-de-prueba.md` (25 casos con entradas, resultado esperado y estado).
+- **Pruebas unitarias con Jest:** servicios de empleados y menú, 34 pruebas, 72,56 % de cobertura de sentencias. Se ejecutan en `backend` con `npx jest --coverage`.
+- **Casos de prueba funcionales:** [docs/Casos de prueba.pdf](docs/Casos%20de%20prueba.pdf), 25 casos con entradas, resultado esperado y estado.
 
 ## Documentación
 
-- Manual de usuario: `docs/manual-usuario.md`
-- Manual técnico: `docs/manual-tecnico.md`
-- Casos de prueba: `docs/casos-de-prueba.md`
-
-<!-- [COMPLETAR] Exportar los documentos desde Claude a Markdown o PDF y guardarlos en docs/ con estos nombres -->
+- [Manual de usuario](docs/Manual%20de%20usuario.pdf)
+- [Manual técnico](docs/Manual%20tecnico.pdf)
+- [Casos de prueba](docs/Casos%20de%20prueba.pdf)
 
 ## Autor
 
